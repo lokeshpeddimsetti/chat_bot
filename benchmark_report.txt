@@ -1,0 +1,71 @@
+======================================================================
+  PETINTELLIGENCE — PERFORMANCE BENCHMARK REPORT
+======================================================================
+  Generated  : 2026-03-23 07:45:49
+  API URL    : http://127.0.0.1:8001
+  Server     : srv1136035
+  CPU cores  : 2
+  Total RAM  : 7.8 GB
+  OS         : Linux 6.8.0-90-generic
+======================================================================
+
+  SCENARIO: IDLE (app running, no active users)
+----------------------------------------------------------------------
+  CPU (avg)          : 0.1 %
+  CPU (peak)         : 1.0 %
+  RAM (avg)          : 145.4 MB
+  RAM (peak)         : 145.4 MB
+
+  SCENARIO: 1 CONCURRENT USER
+----------------------------------------------------------------------
+  Total requests     : 5
+  Total time         : 1.51 seconds
+  CPU (avg / peak)   : 0.0 % / 0.0 %
+  RAM (avg / peak)   : 145.4 MB / 145.4 MB
+  Customer lookup    : avg 31.2 ms | max 35.4 ms
+  Recommendations    : avg 33.0 ms | max 36.4 ms
+  Overall response   : avg 31.9 ms | max 36.4 ms
+
+  SCENARIO: 2 CONCURRENT USERS
+----------------------------------------------------------------------
+  Total requests     : 10
+  Total time         : 1.51 seconds
+  CPU (avg / peak)   : 0.0 % / 0.0 %
+  RAM (avg / peak)   : 146.7 MB / 146.7 MB
+  Customer lookup    : avg 35.2 ms | max 41.3 ms
+  Recommendations    : avg 35.8 ms | max 40.0 ms
+  Overall response   : avg 35.5 ms | max 41.3 ms
+
+  SCENARIO: 3 CONCURRENT USERS
+----------------------------------------------------------------------
+  Total requests     : 15
+  Total time         : 1.51 seconds
+  CPU (avg / peak)   : 0.0 % / 0.0 %
+  RAM (avg / peak)   : 147.9 MB / 147.9 MB
+  Customer lookup    : avg 40.3 ms | max 53.4 ms
+  Recommendations    : avg 34.9 ms | max 37.1 ms
+  Overall response   : avg 38.2 ms | max 53.4 ms
+
+  SUMMARY TABLE
+----------------------------------------------------------------------
+  Scenario              CPU avg   RAM avg   Lookup avg    Rec avg   Max resp
+  -------------------- -------- --------- ------------ ---------- ----------
+  Idle                     0.1%   145.4MB            —          —          —
+  1 User                   0.0%   145.4MB       31.2ms     33.0ms     36.4ms
+  2 Users                  0.0%   146.7MB       35.2ms     35.8ms     41.3ms
+  3 Users                  0.0%   147.9MB       40.3ms     34.9ms     53.4ms
+
+  INTERPRETATION
+----------------------------------------------------------------------
+  Response times under 3 concurrent users:
+  Rating: EXCELLENT — well within acceptable range for a POS application.
+
+  RAM headroom: 7.8 GB total, app uses ~147.9 MB at peak load.
+  CPU headroom: 2 cores available, app uses ~0.0% at peak load.
+
+  Recommendation: This server can comfortably support
+  simultaneous cashier usage at the load levels tested.
+
+======================================================================
+  End of report — saved to benchmark_report.txt
+======================================================================

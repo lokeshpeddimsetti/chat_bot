@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PetStore — Activity Dashboard</title>
+<style>
+:root{--bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;--border:#2e3248;--accent:#6c63ff;--accent2:#4ecdc4;--text:#e8eaf0;--muted:#7c82a0;--success:#2ecc71;--warning:#f39c12;--danger:#e74c3c;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:12px;}
+.header-logo{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;}
+.header-title{font-size:15px;font-weight:600;}
+.header-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.nav-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;text-decoration:none;transition:all .15s;}
+.nav-btn:hover{border-color:var(--accent);color:var(--text);}
+.refresh-btn{background:var(--accent);border:none;color:#fff;padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--success);animation:pulse 2s infinite;display:inline-block;margin-right:4px;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.main{max-width:1100px;margin:0 auto;padding:28px 24px;}
+.section-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;margin-top:28px;display:flex;align-items:center;gap:8px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.section-label:first-child{margin-top:0;}
+.stat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
+.stat-icon{font-size:18px;margin-bottom:8px;}
+.stat-val{font-size:22px;font-weight:700;line-height:1;}
+.stat-label{font-size:10px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.05em;}
+.stat-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.chart-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;}
+.bar-chart{display:flex;align-items:flex-end;gap:2px;height:80px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.bar{width:100%;border-radius:2px 2px 0 0;min-height:2px;}
+.bar-lbl{font-size:8px;color:var(--muted);}
+.week-chart{display:flex;align-items:flex-end;gap:6px;height:70px;}
+.week-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.week-bar{width:100%;border-radius:3px 3px 0 0;min-height:2px;}
+.week-lbl{font-size:9px;color:var(--muted);}
+.top-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.top-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;}
+.top-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(46,50,72,.6);font-size:12px;}
+.top-item:last-child{border-bottom:none;}
+.top-rank{font-size:10px;color:var(--muted);width:16px;flex-shrink:0;text-align:center;}
+.top-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.top-sub{font-size:10px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.top-count{font-size:11px;font-weight:600;color:var(--accent2);background:rgba(78,205,196,.1);border-radius:999px;padding:2px 8px;flex-shrink:0;}
+.top-bar-wrap{width:44px;background:var(--surface2);border-radius:999px;height:4px;flex-shrink:0;}
+.top-bar-fill{height:100%;border-radius:999px;}
+.seg{font-size:9px;font-weight:600;padding:1px 6px;border-radius:999px;flex-shrink:0;}
+.seg-Champion{background:rgba(241,196,15,.15);color:#f1c40f;}
+.seg-Regular{background:rgba(108,99,255,.15);color:#a29bfe;}
+.seg-At-risk{background:rgba(231,76,60,.15);color:#e74c3c;}
+.seg-New{background:rgba(46,204,113,.15);color:#2ecc71;}
+.seg-default{background:rgba(124,130,160,.15);color:#7c82a0;}
+.feed-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;max-height:420px;overflow-y:auto;}
+.feed-card::-webkit-scrollbar{width:3px;}
+.feed-card::-webkit-scrollbar-thumb{background:var(--border);}
+.feed-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;}
+.feed-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(46,50,72,.5);font-size:12px;}
+.feed-item:last-child{border-bottom:none;}
+.feed-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.dot-page_open{background:var(--muted);}
+.dot-customer_lookup{background:var(--accent2);}
+.dot-cart_add{background:var(--accent);}
+.dot-recommendation_used{background:var(--warning);}
+.feed-body{flex:1;min-width:0;}
+.feed-main{color:var(--text);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.feed-meta{font-size:10px;color:var(--muted);margin-top:2px;}
+.feed-time{font-size:10px;color:var(--muted);flex-shrink:0;}
+.alltime-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.alltime-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;}
+.alltime-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(46,50,72,.6);font-size:12px;}
+.alltime-row:last-child{border-bottom:none;}
+.alltime-val{font-size:14px;font-weight:600;color:var(--accent2);}
+.rec-rate-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px;}
+.rec-circle{position:relative;width:80px;height:80px;}
+.rec-circle svg{transform:rotate(-90deg);}
+.rec-circle-val{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:16px;font-weight:700;color:var(--warning);}
+.rec-label{font-size:10px;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.05em;}
+.empty-state{padding:20px;text-align:center;color:var(--muted);font-size:12px;}
+@media(max-width:900px){.stat-grid{grid-template-columns:repeat(3,1fr);}.two-col{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-logo">🐾</div>
+  <div><div class="header-title">PetStore Intelligence</div><div class="header-sub">Activity Dashboard — Manager View</div></div>
+  <div class="header-right">
+    <span style="font-size:11px;color:var(--muted)"><span class="dot-live"></span><span id="last-updated">Loading...</span></span>
+    <button class="refresh-btn" onclick="loadData()">↺ Refresh</button>
+    <a class="nav-btn" href="/cashier">← Cashier UI</a>
+  </div>
+</div>
+
+<div class="main" id="main">
+  <div style="text-align:center;padding:60px;color:var(--muted);font-size:13px;">Loading activity data...</div>
+</div>
+
+<script>
+const API='';
+
+function segClass(s){
+  if(!s)return'seg-default';
+  if(s.includes('Champion'))return'seg-Champion';
+  if(s.includes('Regular'))return'seg-Regular';
+  if(s.includes('risk'))return'seg-At-risk';
+  if(s.includes('New'))return'seg-New';
+  return'seg-default';
+}
+function timeAgo(d){
+  const s=Math.floor((Date.now()-new Date(d))/1000);
+  if(s<60)return s+'s ago';if(s<3600)return Math.floor(s/60)+'m ago';
+  if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';
+}
+function eventLabel(e){
+  return{page_open:'🖥️ UI Opened',customer_lookup:'🔍 Customer Lookup',cart_add:'🛒 Cart Add',recommendation_used:'⭐ Recommendation Used'}[e]||e;
+}
+function feedDesc(r){
+  if(r.event_type==='customer_lookup')return(r.customer_name||'Unknown')+(r.segment?` · ${r.segment}`:'');
+  if(r.event_type==='cart_add'||r.event_type==='recommendation_used')return(r.product||'').slice(0,52)+(r.customer_name?` · ${r.customer_name}`:'');
+  return`Session: ${r.session_id||'—'} · IP: ${r.source_ip||'—'}`;
+}
+
+function renderHourly(hourly){
+  const max=Math.max(...hourly.map(h=>h.customer_lookup+h.cart_add),1);
+  const now=new Date().getHours();
+  return hourly.map(h=>{
+    const tot=h.customer_lookup+h.cart_add;
+    const pct=Math.round(tot/max*100);
+    const isNow=h.hour===now;
+    const col=isNow?'var(--accent2)':tot>0?'var(--accent)':'var(--surface2)';
+    const lbl=h.hour===0?'12a':h.hour<12?h.hour+'a':h.hour===12?'12p':(h.hour-12)+'p';
+    return`<div class="bar-col"><div class="bar" style="height:${Math.max(3,pct)}%;background:${col}" title="${h.hour}:00 — ${tot} events"></div><div class="bar-lbl">${h.hour%4===0?lbl:''}</div></div>`;
+  }).join('');
+}
+
+function renderWeekly(weekly){
+  if(!weekly.length)return'<div class="empty-state">No data yet</div>';
+  const max=Math.max(...weekly.map(d=>d.customer_lookup+d.cart_add),1);
+  return weekly.map(d=>{
+    const tot=d.customer_lookup+d.cart_add;
+    const pct=Math.round(tot/max*100);
+    const lbl=new Date(d.day).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+    return`<div class="week-col"><div class="week-bar" style="height:${Math.max(3,pct)}%;background:var(--accent)" title="${d.day}"></div><div class="week-lbl">${lbl}</div></div>`;
+  }).join('');
+}
+
+function renderTopCustomers(list){
+  if(!list.length)return'<div class="empty-state">No lookups today yet</div>';
+  const max=list[0].lookups;
+  return list.map((c,i)=>`
+    <div class="top-item">
+      <div class="top-rank">${i+1}</div>
+      <div style="flex:1;min-width:0"><div class="top-name">${c.customer_name||'—'}</div><div class="top-sub">${c.mobile||''}</div></div>
+      <span class="seg ${segClass(c.segment)}">${c.segment||'—'}</span>
+      <div class="top-bar-wrap"><div class="top-bar-fill" style="width:${Math.round(c.lookups/max*100)}%;background:var(--accent2)"></div></div>
+      <div class="top-count">${c.lookups}×</div>
+    </div>`).join('');
+}
+
+function renderTopProducts(list){
+  if(!list.length)return'<div class="empty-state">No cart adds today yet</div>';
+  const max=list[0].adds;
+  return list.map((p,i)=>`
+    <div class="top-item">
+      <div class="top-rank">${i+1}</div>
+      <div style="flex:1;min-width:0"><div class="top-name">${p.product||'—'}</div><div class="top-sub">${p.category||''}</div></div>
+      <div class="top-bar-wrap"><div class="top-bar-fill" style="width:${Math.round(p.adds/max*100)}%;background:var(--accent)"></div></div>
+      <div class="top-count">${p.adds}×</div>
+    </div>`).join('');
+}
+
+function renderFeed(recent){
+  if(!recent.length)return'<div class="empty-state">No activity recorded yet.<br>Start using the cashier UI to see events here.</div>';
+  return recent.map(r=>`
+    <div class="feed-item">
+      <div class="feed-dot dot-${r.event_type}"></div>
+      <div class="feed-body">
+        <div class="feed-main">${eventLabel(r.event_type)}</div>
+        <div class="feed-meta">${feedDesc(r)}</div>
+      </div>
+      <div class="feed-time">${timeAgo(r.created_at)}</div>
+    </div>`).join('');
+}
+
+function recCircle(rate){
+  const r=34,circ=2*Math.PI*r,dash=Math.round(circ*rate/100);
+  return`<svg width="80" height="80" viewBox="0 0 80 80">
+    <circle cx="40" cy="40" r="${r}" fill="none" stroke="var(--surface2)" stroke-width="8"/>
+    <circle cx="40" cy="40" r="${r}" fill="none" stroke="var(--warning)" stroke-width="8" stroke-dasharray="${dash} ${Math.round(circ)}" stroke-linecap="round"/>
+  </svg>`;
+}
+
+async function loadData(){
+  document.getElementById('last-updated').textContent='Refreshing...';
+  try{
+    const res=await fetch(API+'/activity-data',{cache:'no-store'});
+    const data=await res.json();
+    render(data);
+    document.getElementById('last-updated').textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){
+    document.getElementById('main').innerHTML=`<div style="text-align:center;padding:60px;color:var(--danger);font-size:13px">Failed to load data.<br><br><button onclick="loadData()" style="background:var(--accent);border:none;color:#fff;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:12px">Retry</button></div>`;
+  }
+}
+
+function render(data){
+  const t=data.today;
+  document.getElementById('main').innerHTML=`
+    <div class="section-label">Today at a Glance</div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-icon">🖥️</div><div class="stat-val" style="color:var(--muted)">${t.page_opens}</div><div class="stat-label">UI Opens</div><div class="stat-sub">Cashier opened app</div></div>
+      <div class="stat-card"><div class="stat-icon">🔍</div><div class="stat-val" style="color:var(--accent2)">${t.customer_lookups}</div><div class="stat-label">Lookups</div><div class="stat-sub">Customers searched</div></div>
+      <div class="stat-card"><div class="stat-icon">🛒</div><div class="stat-val" style="color:var(--accent)">${t.cart_adds}</div><div class="stat-label">Cart Adds</div><div class="stat-sub">Products added</div></div>
+      <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-val" style="color:var(--warning)">${t.recommendations_used}</div><div class="stat-label">Rec. Used</div><div class="stat-sub">Suggestions accepted</div></div>
+      <div class="stat-card"><div class="stat-icon">💻</div><div class="stat-val" style="color:var(--success)">${t.active_sessions}</div><div class="stat-label">Sessions</div><div class="stat-sub">Unique browser tabs</div></div>
+      <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-val" style="color:var(--warning)">${t.rec_acceptance_rate}%</div><div class="stat-label">Rec. Rate</div><div class="stat-sub">Suggestions → cart</div></div>
+    </div>
+
+    <div class="section-label">Activity Charts</div>
+    <div class="two-col">
+      <div class="chart-card"><div class="chart-title">Hourly Activity Today</div><div class="bar-chart">${renderHourly(data.hourly)}</div></div>
+      <div class="chart-card"><div class="chart-title">Last 7 Days</div><div class="week-chart">${renderWeekly(data.weekly)}</div></div>
+    </div>
+
+    <div class="section-label">Top Activity Today</div>
+    <div class="two-col">
+      <div class="top-card"><div class="top-title">Most Looked-Up Customers</div>${renderTopCustomers(data.top_customers)}</div>
+      <div class="top-card"><div class="top-title">Most Added to Cart</div>${renderTopProducts(data.top_products)}</div>
+    </div>
+
+    <div class="section-label">Live Feed & All-Time Totals</div>
+    <div class="two-col">
+      <div class="feed-card"><div class="feed-title">Live Activity Feed (last 40 events)</div>${renderFeed(data.recent)}</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="alltime-card">
+          <div class="alltime-title">All-Time Totals</div>
+          <div class="alltime-row"><span>UI Opens</span><span class="alltime-val">${data.alltime.page_opens.toLocaleString()}</span></div>
+          <div class="alltime-row"><span>Customer Lookups</span><span class="alltime-val">${data.alltime.customer_lookups.toLocaleString()}</span></div>
+          <div class="alltime-row"><span>Cart Adds</span><span class="alltime-val">${data.alltime.cart_adds.toLocaleString()}</span></div>
+          <div class="alltime-row"><span>Recommendations Used</span><span class="alltime-val">${data.alltime.recommendations_used.toLocaleString()}</span></div>
+        </div>
+        <div class="rec-rate-card">
+          <div class="rec-circle">${recCircle(t.rec_acceptance_rate)}<div class="rec-circle-val">${t.rec_acceptance_rate}%</div></div>
+          <div class="rec-label">Today's Recommendation<br>Acceptance Rate</div>
+          <div style="font-size:11px;color:var(--muted);text-align:center">${t.recommendations_used} accepted · ${t.cart_adds} direct adds</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+loadData();
+setInterval(loadData,60000);
+</script>
+</body>
+</html>

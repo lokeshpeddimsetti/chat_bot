@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PetStore — Performance Benchmark</title>
+<style>
+:root{
+  --bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;--border:#2e3248;
+  --accent:#6c63ff;--accent2:#4ecdc4;--text:#e8eaf0;--muted:#7c82a0;
+  --success:#2ecc71;--warning:#f39c12;--danger:#e74c3c;
+  --excellent:#2ecc71;--good:#4ecdc4;--fair:#f39c12;--needs:#e74c3c;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;}
+
+/* ── header ── */
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:12px;}
+.header-logo{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;}
+.header-title{font-size:15px;font-weight:600;}
+.header-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.header-nav{margin-left:auto;display:flex;gap:8px;}
+.nav-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;text-decoration:none;transition:all .15s;}
+.nav-btn:hover{border-color:var(--accent);color:var(--text);}
+
+/* ── main layout ── */
+.main{max-width:1000px;margin:0 auto;padding:32px 24px;}
+
+/* ── hero ── */
+.hero{text-align:center;margin-bottom:40px;}
+.hero-icon{width:64px;height:64px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;}
+.hero h1{font-size:24px;font-weight:700;margin-bottom:8px;}
+.hero p{font-size:13px;color:var(--muted);max-width:480px;margin:0 auto;line-height:1.7;}
+
+/* ── run button ── */
+.run-wrap{display:flex;justify-content:center;margin-bottom:40px;}
+.run-btn{background:linear-gradient(135deg,var(--accent),#5a52e0);border:none;color:#fff;padding:14px 40px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:8px;letter-spacing:.02em;}
+.run-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 24px rgba(108,99,255,.4);}
+.run-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.run-btn svg{width:16px;height:16px;fill:#fff;}
+
+/* ── progress ── */
+.progress-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:32px;display:none;}
+.progress-panel.show{display:block;}
+.progress-title{font-size:13px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.spinner{width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steps{display:flex;flex-direction:column;gap:8px;}
+.step{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);transition:color .3s;}
+.step.active{color:var(--text);}
+.step.done{color:var(--success);}
+.step-icon{width:20px;height:20px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;transition:all .3s;}
+.step.active .step-icon{border-color:var(--accent);background:rgba(108,99,255,.15);}
+.step.done .step-icon{border-color:var(--success);background:rgba(46,204,113,.15);}
+.progress-bar-wrap{margin-top:16px;background:var(--surface2);border-radius:999px;height:4px;overflow:hidden;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;width:0%;transition:width .5s ease;}
+.eta{font-size:11px;color:var(--muted);margin-top:8px;text-align:right;}
+
+/* ── results ── */
+.results{display:none;}
+.results.show{display:block;}
+
+.section-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* server info strip */
+.server-strip{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
+.si{text-align:center;}
+.si-val{font-size:14px;font-weight:600;color:var(--accent2);}
+.si-label{font-size:10px;color:var(--muted);margin-top:2px;}
+
+/* scenario cards */
+.scenario-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
+.scenario-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;transition:border-color .2s;}
+.scenario-card:hover{border-color:var(--accent);}
+.sc-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+.sc-metric{margin-bottom:8px;}
+.sc-metric-label{font-size:10px;color:var(--muted);margin-bottom:3px;}
+.sc-metric-val{font-size:13px;font-weight:600;}
+.sc-bar-wrap{background:var(--surface2);border-radius:999px;height:3px;margin-top:3px;overflow:hidden;}
+.sc-bar{height:100%;border-radius:999px;transition:width 1s ease;}
+
+/* gauge row */
+.gauge-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px;}
+.gauge-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.gauge-title{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em;}
+.gauge-items{display:flex;flex-direction:column;gap:10px;}
+.gauge-item{display:flex;align-items:center;gap:10px;}
+.gauge-name{font-size:11px;color:var(--muted);width:80px;flex-shrink:0;}
+.gauge-track{flex:1;background:var(--surface2);border-radius:999px;height:6px;overflow:hidden;}
+.gauge-fill{height:100%;border-radius:999px;transition:width 1.2s ease;}
+.gauge-val{font-size:11px;font-weight:600;width:50px;text-align:right;flex-shrink:0;}
+
+/* summary table */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:28px;}
+table{width:100%;border-collapse:collapse;}
+thead{background:var(--surface2);}
+th{padding:10px 14px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;text-align:left;}
+td{padding:10px 14px;font-size:12px;border-top:1px solid var(--border);}
+tr:hover td{background:rgba(255,255,255,.02);}
+.idle-row td{color:var(--muted);}
+
+/* rating badge */
+.rating-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;align-items:center;gap:16px;margin-bottom:28px;}
+.rating-icon{font-size:32px;flex-shrink:0;}
+.rating-text h3{font-size:15px;font-weight:600;margin-bottom:4px;}
+.rating-text p{font-size:12px;color:var(--muted);line-height:1.6;}
+.rating-badge{margin-left:auto;padding:6px 18px;border-radius:999px;font-size:12px;font-weight:700;flex-shrink:0;}
+.badge-Excellent{background:rgba(46,204,113,.15);color:#2ecc71;border:1px solid rgba(46,204,113,.3);}
+.badge-Good{background:rgba(78,205,196,.15);color:#4ecdc4;border:1px solid rgba(78,205,196,.3);}
+.badge-Fair{background:rgba(243,156,18,.15);color:#f39c12;border:1px solid rgba(243,156,18,.3);}
+.badge-Needs{background:rgba(231,76,60,.15);color:#e74c3c;border:1px solid rgba(231,76,60,.3);}
+
+/* download */
+.download-wrap{display:flex;justify-content:center;gap:12px;}
+.dl-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 24px;border-radius:10px;font-size:12px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px;}
+.dl-btn:hover{border-color:var(--accent2);color:var(--accent2);}
+
+/* error */
+.error-card{background:rgba(231,76,60,.08);border:1px solid rgba(231,76,60,.3);border-radius:12px;padding:18px;color:var(--danger);font-size:13px;display:none;margin-bottom:24px;}
+.error-card.show{display:block;}
+
+@media(max-width:700px){
+  .scenario-grid{grid-template-columns:1fr 1fr;}
+  .gauge-row{grid-template-columns:1fr;}
+  .server-strip{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">🐾</div>
+  <div>
+    <div class="header-title">PetStore Intelligence</div>
+    <div class="header-sub">Performance Benchmark</div>
+  </div>
+  <div class="header-nav">
+    <a class="nav-btn" href="/cashier">← Cashier UI</a>
+    <a class="nav-btn" href="/docs">API Docs</a>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- hero -->
+  <div class="hero">
+    <div class="hero-icon">⚡</div>
+    <h1>Performance Benchmark</h1>
+    <p>Tests the application under idle, 1-user, 2-user, and 3-user concurrent load.
+       Measures CPU, RAM, and response times at each stage. Takes approximately 35–45 seconds.</p>
+  </div>
+
+  <!-- run button -->
+  <div class="run-wrap">
+    <button class="run-btn" id="run-btn" onclick="runBenchmark()">
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      Run Benchmark Test
+    </button>
+  </div>
+
+  <!-- error -->
+  <div class="error-card" id="error-card"></div>
+
+  <!-- progress -->
+  <div class="progress-panel" id="progress-panel">
+    <div class="progress-title">
+      <div class="spinner"></div>
+      Running benchmark — please wait...
+    </div>
+    <div class="steps">
+      <div class="step" id="s0"><div class="step-icon" id="si0">1</div>Checking server information</div>
+      <div class="step" id="s1"><div class="step-icon" id="si1">2</div>Measuring idle state (5 seconds, no active users)</div>
+      <div class="step" id="s2"><div class="step-icon" id="si2">3</div>Simulating 1 concurrent user</div>
+      <div class="step" id="s3"><div class="step-icon" id="si3">4</div>Simulating 2 concurrent users</div>
+      <div class="step" id="s4"><div class="step-icon" id="si4">5</div>Simulating 3 concurrent users</div>
+      <div class="step" id="s5"><div class="step-icon" id="si5">6</div>Compiling report</div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="eta" id="eta">Estimated time: ~40 seconds</div>
+  </div>
+
+  <!-- results -->
+  <div class="results" id="results"></div>
+
+</div>
+
+<script>
+const API = '';   // same origin — served by FastAPI
+
+let stepTimer = null;
+let stepIndex = 0;
+const STEP_TIMINGS = [2000, 7000, 10000, 10000, 10000, 3000]; // ms per step
+const STEP_PCT     = [5, 20, 40, 60, 80, 100];
+
+function setStep(i){
+  // mark previous done
+  if(i > 0){
+    const prev = document.getElementById('s'+(i-1));
+    const pi   = document.getElementById('si'+(i-1));
+    prev.className='step done';
+    pi.textContent='✓';
+  }
+  if(i >= 6) return;
+  const cur = document.getElementById('s'+i);
+  cur.className='step active';
+  document.getElementById('progress-bar').style.width = STEP_PCT[i]+'%';
+  const remaining = STEP_TIMINGS.slice(i).reduce((a,b)=>a+b,0)/1000;
+  document.getElementById('eta').textContent = `Estimated remaining: ~${Math.round(remaining)} seconds`;
+}
+
+function startStepTimer(){
+  stepIndex = 0;
+  setStep(0);
+  function next(){
+    stepIndex++;
+    if(stepIndex < 6){
+      setStep(stepIndex);
+      stepTimer = setTimeout(next, STEP_TIMINGS[stepIndex]);
+    }
+  }
+  stepTimer = setTimeout(next, STEP_TIMINGS[0]);
+}
+
+function stopStepTimer(){
+  if(stepTimer) clearTimeout(stepTimer);
+  // mark all done
+  for(let i=0;i<6;i++){
+    document.getElementById('s'+i).className='step done';
+    document.getElementById('si'+i).textContent='✓';
+  }
+  document.getElementById('progress-bar').style.width='100%';
+  document.getElementById('eta').textContent='Complete!';
+}
+
+async function runBenchmark(){
+  const btn = document.getElementById('run-btn');
+  const errCard = document.getElementById('error-card');
+  btn.disabled = true;
+  errCard.classList.remove('show');
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('results').innerHTML = '';
+  document.getElementById('progress-panel').classList.add('show');
+  startStepTimer();
+
+  try {
+    const res = await fetch(`${API}/run-benchmark`, {cache:'no-store'});
+    stopStepTimer();
+    if(!res.ok){
+      const e = await res.json().catch(()=>({}));
+      throw new Error(e.detail || `HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    setTimeout(()=>{
+      document.getElementById('progress-panel').classList.remove('show');
+      renderResults(data);
+    }, 600);
+  } catch(e){
+    stopStepTimer();
+    document.getElementById('progress-panel').classList.remove('show');
+    errCard.textContent = `Benchmark failed: ${e.message}`;
+    errCard.classList.add('show');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function bar(val, max, color){
+  const pct = Math.min(100, Math.round(val/max*100));
+  return `<div class="sc-bar-wrap"><div class="sc-bar" style="width:${pct}%;background:${color}"></div></div>`;
+}
+
+function ratingColor(r){
+  const map={Excellent:'#2ecc71',Good:'#4ecdc4',Fair:'#f39c12','Needs Attention':'#e74c3c'};
+  return map[r]||'#7c82a0';
+}
+
+function renderResults(d){
+  const el = document.getElementById('results');
+  const idle = d.idle;
+  const sc   = d.scenarios;
+  const srv  = d.server;
+  const rating = d.rating;
+
+  // find max values for scale bars
+  const maxCPU  = Math.max(idle.cpu_peak,  ...sc.map(s=>s.cpu_peak),  10);
+  const maxRAM  = Math.max(idle.ram_peak_mb,...sc.map(s=>s.ram_peak_mb),100);
+  const maxResp = Math.max(...sc.map(s=>s.overall_max_ms), 100);
+  const maxLook = Math.max(...sc.map(s=>s.lookup_max_ms), 100);
+  const maxRec  = Math.max(...sc.map(s=>s.recommend_max_ms), 100);
+
+  // rating config
+  const ratingEmoji = {Excellent:'🚀',Good:'✅',Fair:'⚠️','Needs Attention':'🔴'}[rating]||'📊';
+  const ratingDesc  = {
+    Excellent: 'Response times are excellent. The server handles concurrent cashier load comfortably.',
+    Good:      'Response times are good and well within acceptable range for a POS application.',
+    Fair:      'Response times are acceptable but may feel slightly slow during peak load.',
+    'Needs Attention': 'Response times are high under load. Consider server upgrades or optimisation.'
+  }[rating]||'';
+
+  // scenario card builder
+  function scCard(label, cpu_avg, cpu_peak, ram_avg, ram_peak, lookup_avg, rec_avg, overall_max, isIdle=false){
+    if(isIdle){
+      return `<div class="scenario-card">
+        <div class="sc-label">${label}</div>
+        <div class="sc-metric"><div class="sc-metric-label">CPU avg</div><div class="sc-metric-val">${cpu_avg}%</div>${bar(cpu_avg,maxCPU,'var(--accent)')}</div>
+        <div class="sc-metric"><div class="sc-metric-label">RAM avg</div><div class="sc-metric-val">${ram_avg} MB</div>${bar(ram_avg,maxRAM,'var(--accent2)')}</div>
+        <div class="sc-metric" style="color:var(--muted);font-size:11px;margin-top:8px">No requests — baseline</div>
+      </div>`;
+    }
+    return `<div class="scenario-card">
+      <div class="sc-label">${label}</div>
+      <div class="sc-metric"><div class="sc-metric-label">CPU avg</div><div class="sc-metric-val">${cpu_avg}%</div>${bar(cpu_avg,maxCPU,'var(--accent)')}</div>
+      <div class="sc-metric"><div class="sc-metric-label">RAM avg</div><div class="sc-metric-val">${ram_avg} MB</div>${bar(ram_avg,maxRAM,'var(--accent2)')}</div>
+      <div class="sc-metric"><div class="sc-metric-label">Lookup avg</div><div class="sc-metric-val">${lookup_avg} ms</div>${bar(lookup_avg,maxLook,'#a29bfe')}</div>
+      <div class="sc-metric"><div class="sc-metric-label">Max response</div><div class="sc-metric-val">${overall_max} ms</div>${bar(overall_max,maxResp,'var(--warning)')}</div>
+    </div>`;
+  }
+
+  const badgeKey = rating.replace(' ','');
+
+  el.innerHTML = `
+
+    <!-- server info -->
+    <div class="section-label">Server Information</div>
+    <div class="server-strip" style="margin-bottom:28px">
+      <div class="si"><div class="si-val">${srv.hostname}</div><div class="si-label">Hostname</div></div>
+      <div class="si"><div class="si-val">${srv.cpu_cores}</div><div class="si-label">CPU Cores</div></div>
+      <div class="si"><div class="si-val">${srv.total_ram_gb} GB</div><div class="si-label">Total RAM</div></div>
+      <div class="si"><div class="si-val" style="font-size:11px">${d.generated_at}</div><div class="si-label">Run at</div></div>
+    </div>
+
+    <!-- scenario cards -->
+    <div class="section-label">Scenario Results</div>
+    <div class="scenario-grid" style="margin-bottom:28px">
+      ${scCard('Idle', idle.cpu_avg, idle.cpu_peak, idle.ram_avg_mb, idle.ram_peak_mb, 0, 0, 0, true)}
+      ${sc.map(s=>scCard(
+        s.num_users+' User'+(s.num_users>1?'s':''),
+        s.cpu_avg, s.cpu_peak, s.ram_avg_mb, s.ram_peak_mb,
+        s.lookup_avg_ms, s.recommend_avg_ms, s.overall_max_ms
+      )).join('')}
+    </div>
+
+    <!-- gauge charts -->
+    <div class="section-label">Response Time Breakdown</div>
+    <div class="gauge-row" style="margin-bottom:28px">
+      <div class="gauge-card">
+        <div class="gauge-title">Customer Lookup (ms)</div>
+        <div class="gauge-items">
+          ${sc.map(s=>`
+            <div class="gauge-item">
+              <div class="gauge-name">${s.num_users} User${s.num_users>1?'s':''}</div>
+              <div class="gauge-track"><div class="gauge-fill" style="width:${Math.min(100,s.lookup_avg_ms/maxLook*100)}%;background:var(--accent)"></div></div>
+              <div class="gauge-val" style="color:var(--accent)">${s.lookup_avg_ms}ms</div>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="gauge-card">
+        <div class="gauge-title">Recommendations (ms)</div>
+        <div class="gauge-items">
+          ${sc.map(s=>`
+            <div class="gauge-item">
+              <div class="gauge-name">${s.num_users} User${s.num_users>1?'s':''}</div>
+              <div class="gauge-track"><div class="gauge-fill" style="width:${Math.min(100,s.recommend_avg_ms/maxRec*100)}%;background:var(--accent2)"></div></div>
+              <div class="gauge-val" style="color:var(--accent2)">${s.recommend_avg_ms}ms</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- summary table -->
+    <div class="section-label">Summary Table</div>
+    <div class="table-wrap" style="margin-bottom:28px">
+      <table>
+        <thead>
+          <tr>
+            <th>Scenario</th>
+            <th>Requests</th>
+            <th>CPU avg</th>
+            <th>CPU peak</th>
+            <th>RAM avg</th>
+            <th>Lookup avg</th>
+            <th>Rec avg</th>
+            <th>Max resp</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="idle-row">
+            <td>Idle</td>
+            <td>—</td>
+            <td>${idle.cpu_avg}%</td>
+            <td>${idle.cpu_peak}%</td>
+            <td>${idle.ram_avg_mb} MB</td>
+            <td>—</td><td>—</td><td>—</td>
+          </tr>
+          ${sc.map(s=>`
+          <tr>
+            <td><strong>${s.num_users} User${s.num_users>1?'s':''}</strong></td>
+            <td>${s.total_requests}</td>
+            <td>${s.cpu_avg}%</td>
+            <td>${s.cpu_peak}%</td>
+            <td>${s.ram_avg_mb} MB</td>
+            <td>${s.lookup_avg_ms} ms</td>
+            <td>${s.recommend_avg_ms} ms</td>
+            <td>${s.overall_max_ms} ms</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- rating -->
+    <div class="section-label">Overall Rating</div>
+    <div class="rating-card" style="margin-bottom:28px">
+      <div class="rating-icon">${ratingEmoji}</div>
+      <div class="rating-text">
+        <h3>${rating}</h3>
+        <p>${ratingDesc}</p>
+      </div>
+      <div class="rating-badge badge-${badgeKey}">${rating}</div>
+    </div>
+
+    <!-- download -->
+    <div class="download-wrap">
+      <button class="dl-btn" onclick="downloadReport(${JSON.stringify(d).replace(/</g,'&lt;')})">
+        ⬇ Download Report (TXT)
+      </button>
+      <button class="dl-btn" onclick="runBenchmark()">
+        ↺ Run Again
+      </button>
+    </div>
+  `;
+
+  el.classList.add('show');
+
+  // store for download
+  window._benchData = d;
+}
+
+function downloadReport(d){
+  const data = d || window._benchData;
+  if(!data) return;
+  const idle = data.idle;
+  const sc   = data.scenarios;
+  const srv  = data.server;
+  const sep  = '='.repeat(65);
+  const sep2 = '-'.repeat(65);
+
+  let txt = `${sep}\n  PETINTELLIGENCE — PERFORMANCE BENCHMARK REPORT\n${sep}\n`;
+  txt += `  Generated : ${data.generated_at}\n`;
+  txt += `  Server    : ${srv.hostname}\n`;
+  txt += `  CPU Cores : ${srv.cpu_cores}\n`;
+  txt += `  Total RAM : ${srv.total_ram_gb} GB\n`;
+  txt += `  OS        : ${srv.os}\n${sep}\n\n`;
+
+  txt += `  IDLE (no active users)\n${sep2}\n`;
+  txt += `  CPU avg  : ${idle.cpu_avg}%\n  CPU peak : ${idle.cpu_peak}%\n`;
+  txt += `  RAM avg  : ${idle.ram_avg_mb} MB\n  RAM peak : ${idle.ram_peak_mb} MB\n\n`;
+
+  sc.forEach(s=>{
+    txt += `  ${s.num_users} CONCURRENT USER${s.num_users>1?'S':''}\n${sep2}\n`;
+    txt += `  Total requests    : ${s.total_requests}\n`;
+    txt += `  CPU avg / peak    : ${s.cpu_avg}% / ${s.cpu_peak}%\n`;
+    txt += `  RAM avg / peak    : ${s.ram_avg_mb} MB / ${s.ram_peak_mb} MB\n`;
+    txt += `  Customer lookup   : avg ${s.lookup_avg_ms}ms | max ${s.lookup_max_ms}ms\n`;
+    txt += `  Recommendations   : avg ${s.recommend_avg_ms}ms | max ${s.recommend_max_ms}ms\n`;
+    txt += `  Overall response  : avg ${s.overall_avg_ms}ms | max ${s.overall_max_ms}ms\n\n`;
+  });
+
+  txt += `  SUMMARY TABLE\n${sep2}\n`;
+  txt += `  ${'Scenario'.padEnd(16)} ${'CPU avg'.padStart(8)} ${'RAM avg'.padStart(9)} ${'Lookup avg'.padStart(12)} ${'Rec avg'.padStart(10)} ${'Max resp'.padStart(10)}\n`;
+  txt += `  ${'-'.repeat(16)} ${'-'.repeat(8)} ${'-'.repeat(9)} ${'-'.repeat(12)} ${'-'.repeat(10)} ${'-'.repeat(10)}\n`;
+  txt += `  ${'Idle'.padEnd(16)} ${(idle.cpu_avg+'%').padStart(8)} ${(idle.ram_avg_mb+'MB').padStart(9)} ${'—'.padStart(12)} ${'—'.padStart(10)} ${'—'.padStart(10)}\n`;
+  sc.forEach(s=>{
+    const lbl=`${s.num_users} User${s.num_users>1?'s':''}`;
+    txt += `  ${lbl.padEnd(16)} ${(s.cpu_avg+'%').padStart(8)} ${(s.ram_avg_mb+'MB').padStart(9)} ${(s.lookup_avg_ms+'ms').padStart(12)} ${(s.recommend_avg_ms+'ms').padStart(10)} ${(s.overall_max_ms+'ms').padStart(10)}\n`;
+  });
+
+  txt += `\n  RATING: ${data.rating}\n${sep}\n`;
+
+  const blob = new Blob([txt], {type:'text/plain'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = `petintelligence_benchmark_${data.generated_at.replace(/[: ]/g,'_')}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
